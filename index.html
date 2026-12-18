@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohamed Khalifa — IT Systems, Infrastructure &amp; Security</title>
+
+  <!-- Google Fonts: Instrument Serif, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            alabaster: '#F7F5F0',
+            obsidian: '#111110',
+            accent: '#C8553D',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Editorial Light & Dark Theme Tokens */
+    :root {
+      --bg: #F7F5F0;
+      --fg: #111110;
+      --muted: #686660;
+      --border: #DDD9D0;
+      --accent: #C8553D;
+      --surface-hover: #EFECE5;
+    }
+
+    html.dark {
+      --bg: #111110;
+      --fg: #F4F2EC;
+      --muted: #9A9891;
+      --border: #262522;
+      --accent: #DF7158;
+      --surface-hover: #191917;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--fg);
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-x: hidden;
+    }
+
+    /* Subtle handcrafted film grain overlay */
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    html.dark .grain {
+      opacity: 0.048;
+    }
+
+    /* Swiss Hairline Borders */
+    .rule-t { border-top: 1px solid var(--border); }
+    .rule-b { border-bottom: 1px solid var(--border); }
+    .rule-l { border-left: 1px solid var(--border); }
+    .rule-r { border-right: 1px solid var(--border); }
+    .rule-all { border: 1px solid var(--border); }
+
+    /* Smooth Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Expandable Experience Accordion */
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .accordion-item.open .accordion-body {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-plus {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .accordion-item.open .accordion-plus {
+      transform: rotate(45deg);
+    }
+
+    .row-hover {
+      transition: background-color 0.25s ease;
+    }
+
+    .row-hover:hover {
+      background-color: var(--surface-hover);
+    }
+
+    /* Toast feedback */
+    #toast {
+      transform: translate(-50%, 14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* Subtle desktop cursor dot */
+    @media (hover: hover) and (pointer: fine) {
+      .cursor-dot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 7px;
+        height: 7px;
+        background-color: var(--accent);
+        border-radius: 9999px;
+        pointer-events: none;
+        z-index: 60;
+        transform: translate(-50%, -50%);
+        transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+      }
+      .cursor-dot.active {
+        width: 28px;
+        height: 28px;
+        opacity: 0.26;
+      }
+    }
+
+    ::selection {
+      background-color: #C8553D;
+      color: #F7F5F0;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Film Grain Texture -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Minimal Cursor Dot (desktop) -->
+  <div id="cursorDot" class="cursor-dot hidden lg:block" aria-hidden="true"></div>
+
+  <!-- 1. MINIMALIST STICKY HEADER -->
+  <header class="sticky top-0 z-40 backdrop-blur-md rule-b" style="background-color: color-mix(in srgb, var(--bg) 86%, transparent);">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+      <!-- Wordmark -->
+      <a href="#top" class="font-serif text-2xl tracking-tight leading-none hover:opacity-75 transition-opacity">
+        MK<span class="text-accent">.</span>
+      </a>
+
+      <!-- Clean Anchor Links -->
+      <nav class="hidden md:flex items-center gap-8 font-mono text-[11px] uppercase tracking-[0.14em]" style="color: var(--muted);">
+        <a href="#work" class="hover:text-accent transition-colors">Work</a>
+        <a href="#stack" class="hover:text-accent transition-colors">Stack</a>
+        <a href="#credentials" class="hover:text-accent transition-colors">Credentials</a>
+        <a href="#contact" class="hover:text-accent transition-colors">Contact</a>
+      </nav>
+
+      <!-- Right Controls: Theme Toggle + Mobile Menu -->
+      <div class="flex items-center gap-2.5">
+        <button
+          id="themeToggle"
+          type="button"
+          aria-label="Toggle light and dark theme"
+          class="font-mono text-[11px] uppercase tracking-[0.12em] px-3.5 py-1.5 rounded-full rule-all hover:border-accent hover:text-accent transition-colors inline-flex items-center gap-2"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+          <span id="themeLabel">Dark</span>
+        </button>
+
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          aria-label="Toggle menu"
+          class="md:hidden p-2 rounded-full rule-all hover:border-accent transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden md:hidden rule-t px-5 py-5 space-y-4 font-mono text-xs uppercase tracking-[0.14em]" style="background-color: var(--bg);">
+      <a href="#work" class="mobile-link block py-1 hover:text-accent transition-colors">Work</a>
+      <a href="#stack" class="mobile-link block py-1 hover:text-accent transition-colors">Stack</a>
+      <a href="#credentials" class="mobile-link block py-1 hover:text-accent transition-colors">Credentials</a>
+      <a href="#contact" class="mobile-link block py-1 hover:text-accent transition-colors">Contact</a>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+
+    <!-- 2. HERO SECTION -->
+    <section class="pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-32 lg:pb-32">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+
+        <div class="lg:col-span-9 space-y-8 reveal">
+          <!-- Location Badge -->
+          <div class="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]" style="color: var(--muted);">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+            <span>Gävle, Sweden</span>
+          </div>
+
+          <!-- Oversized Display Serif Headline -->
+          <h1 class="font-serif text-[clamp(3.1rem,7.8vw,6.8rem)] leading-[0.94] tracking-[-0.028em]">
+            IT Systems,<br />
+            Infrastructure <em class="italic text-accent">&amp;</em><br />
+            Security.
+          </h1>
+
+          <!-- Concise Subtext -->
+          <p class="text-base sm:text-xl leading-relaxed max-w-2xl font-light" style="color: var(--muted);">
+            15+ years keeping business-critical environments reliable across international organizations.
+          </p>
+
+          <!-- Primary CTA -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button
+              type="button"
+              data-copy="mokhalifa83@outlook.com"
+              class="copy-trigger inline-flex items-center gap-3 px-6 py-3 rounded-full text-sm font-medium transition-all duration-300 hover:opacity-90 hover:-translate-y-0.5"
+              style="background-color: var(--fg); color: var(--bg);"
+            >
+              <span>Copy Email</span>
+              <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+            </button>
+
+            <a
+              href="#work"
+              class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-sm font-medium rule-all hover:border-accent hover:text-accent transition-all duration-300"
+            >
+              <span>Selected Work</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0l-5-5m5 5l5-5" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Subtle Swiss Monogram Accent (Desktop) -->
+        <div class="hidden lg:flex lg:col-span-3 justify-end reveal">
+          <div class="w-56 aspect-square rule-all p-5 flex flex-col justify-between">
+            <div class="flex justify-between font-mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--muted);">
+              <span>Mohamed Khalifa</span>
+              <span>’05–’26</span>
+            </div>
+            <div class="flex items-center justify-center">
+              <div class="w-24 h-24 rounded-full rule-all flex items-center justify-center relative">
+                <span class="font-serif text-4xl tracking-tight select-none">MK</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-accent absolute -top-1 -right-1"></span>
+              </div>
+            </div>
+            <div class="flex justify-between font-mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--muted);">
+              <span>SysAdmin</span>
+              <span>60.67°N</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. KEY METRICS HAIRLINE ROW -->
+    <section class="rule-t rule-b reveal">
+      <div class="grid grid-cols-1 sm:grid-cols-3">
+        <div class="py-8 sm:py-10 sm:pr-8 rule-b sm:border-b-0 sm:rule-r">
+          <div class="font-serif text-5xl sm:text-6xl tracking-tight">15+</div>
+          <div class="font-mono text-[11px] uppercase tracking-[0.14em] mt-2" style="color: var(--muted);">
+            Years Experience
+          </div>
+        </div>
+
+        <div class="py-8 sm:py-10 sm:px-8 rule-b sm:border-b-0 sm:rule-r">
+          <div class="font-serif text-5xl sm:text-6xl tracking-tight">500+ <span class="text-3xl sm:text-4xl opacity-45">/</span> 5,000+</div>
+          <div class="font-mono text-[11px] uppercase tracking-[0.14em] mt-2" style="color: var(--muted);">
+            Users Supported
+          </div>
+        </div>
+
+        <div class="py-8 sm:py-10 sm:pl-8">
+          <div class="font-serif text-5xl sm:text-6xl tracking-tight text-accent">99.5%</div>
+          <div class="font-mono text-[11px] uppercase tracking-[0.14em] mt-2" style="color: var(--muted);">
+            System Availability
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE EXPERIENCE / CASE-STUDY ROWS -->
+    <section id="work" class="py-20 sm:py-28 rule-b">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 reveal">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">01 — Work</p>
+          <h2 class="font-serif text-4xl sm:text-5xl mt-3 tracking-tight">Selected Experience</h2>
+        </div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.12em]" style="color: var(--muted);">
+          Click a row to expand
+        </p>
+      </div>
+
+      <div class="rule-t">
+
+        <!-- Row 01 -->
+        <article class="accordion-item rule-b open reveal">
+          <button type="button" class="row-hover w-full text-left py-7 sm:py-9 px-2 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer">
+            <div class="flex items-start gap-5 sm:gap-8">
+              <span class="font-mono text-xs pt-2" style="color: var(--muted);">01</span>
+              <div>
+                <h3 class="font-serif text-2xl sm:text-3xl tracking-tight">Freelance IT Support &amp; Systems Maintenance</h3>
+                <p class="text-sm mt-1" style="color: var(--muted);">Remote — Small Businesses &amp; Private Clients</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between md:justify-end gap-6 pl-9 md:pl-0">
+              <span class="font-mono text-[11px] uppercase tracking-[0.12em]" style="color: var(--muted);">Jan 2015 – Present</span>
+              <span class="accordion-plus w-7 h-7 rounded-full rule-all flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                </svg>
+              </span>
+            </div>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-inner">
+              <div class="pb-9 pt-1 pl-9 sm:pl-16 pr-4 sm:pr-12 grid grid-cols-1 md:grid-cols-12 gap-6">
+                <ul class="md:col-span-9 space-y-3 text-sm sm:text-base font-light leading-relaxed" style="color: var(--muted);">
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>IT troubleshooting, network maintenance, and server configuration for small businesses and private clients.</span></li>
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Dedicated lab environments built to evaluate security updates and PowerShell automation workflows.</span></li>
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Clear user documentation, knowledge base (KB) articles, and standard operating procedures (SOPs).</span></li>
+                </ul>
+                <div class="md:col-span-3 flex flex-wrap md:flex-col items-start md:items-end gap-2 font-mono text-[10px] uppercase tracking-[0.12em]" style="color: var(--muted);">
+                  <span class="px-2.5 py-1 rule-all rounded-full">Remote</span>
+                  <span class="px-2.5 py-1 rule-all rounded-full">PowerShell</span>
+                  <span class="px-2.5 py-1 rule-all rounded-full">SOP / KB</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 02 -->
+        <article class="accordion-item rule-b reveal">
+          <button type="button" class="row-hover w-full text-left py-7 sm:py-9 px-2 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer">
+            <div class="flex items-start gap-5 sm:gap-8">
+              <span class="font-mono text-xs pt-2" style="color: var(--muted);">02</span>
+              <div>
+                <h3 class="font-serif text-2xl sm:text-3xl tracking-tight">Network Security Specialist &amp; IT Support</h3>
+                <p class="text-sm mt-1" style="color: var(--muted);">Islamic Relief UK — Birmingham, UK</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between md:justify-end gap-6 pl-9 md:pl-0">
+              <span class="font-mono text-[11px] uppercase tracking-[0.12em]" style="color: var(--muted);">Dec 2009 – Dec 2011</span>
+              <span class="accordion-plus w-7 h-7 rounded-full rule-all flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                </svg>
+              </span>
+            </div>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-inner">
+              <div class="pb-9 pt-1 pl-9 sm:pl-16 pr-4 sm:pr-12 grid grid-cols-1 md:grid-cols-12 gap-6">
+                <ul class="md:col-span-9 space-y-3 text-sm sm:text-base font-light leading-relaxed" style="color: var(--muted);">
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Delivered responsive technical support and desktop troubleshooting for 500+ employees.</span></li>
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Configured and maintained Cisco ASA firewalls, VPN solutions, and IDS/IPS systems.</span></li>
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Delivered organisation-wide IT security awareness training.</span></li>
+                </ul>
+                <div class="md:col-span-3 flex flex-wrap md:flex-col items-start md:items-end gap-2 font-mono text-[10px] uppercase tracking-[0.12em]" style="color: var(--muted);">
+                  <span class="px-2.5 py-1 rule-all rounded-full">Cisco ASA</span>
+                  <span class="px-2.5 py-1 rule-all rounded-full">IDS / IPS</span>
+                  <span class="px-2.5 py-1 rule-all rounded-full">500+ Users</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 03 -->
+        <article class="accordion-item rule-b reveal">
+          <button type="button" class="row-hover w-full text-left py-7 sm:py-9 px-2 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer">
+            <div class="flex items-start gap-5 sm:gap-8">
+              <span class="font-mono text-xs pt-2" style="color: var(--muted);">03</span>
+              <div>
+                <h3 class="font-serif text-2xl sm:text-3xl tracking-tight">IT Support Specialist &amp; Systems Administrator</h3>
+                <p class="text-sm mt-1" style="color: var(--muted);">FedEx Corporation — Tripoli</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between md:justify-end gap-6 pl-9 md:pl-0">
+              <span class="font-mono text-[11px] uppercase tracking-[0.12em]" style="color: var(--muted);">Aug 2005 – Aug 2009</span>
+              <span class="accordion-plus w-7 h-7 rounded-full rule-all flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                </svg>
+              </span>
+            </div>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-inner">
+              <div class="pb-9 pt-1 pl-9 sm:pl-16 pr-4 sm:pr-12 grid grid-cols-1 md:grid-cols-12 gap-6">
+                <ul class="md:col-span-9 space-y-3 text-sm sm:text-base font-light leading-relaxed" style="color: var(--muted);">
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Delivered Tier 1–2 helpdesk support while maintaining 99.5% system availability.</span></li>
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Administered Windows Server environments, Active Directory, and Group Policy (GPO).</span></li>
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Developed PowerShell automation scripts and implemented VLAN segmentation.</span></li>
+                </ul>
+                <div class="md:col-span-3 flex flex-wrap md:flex-col items-start md:items-end gap-2 font-mono text-[10px] uppercase tracking-[0.12em]" style="color: var(--muted);">
+                  <span class="px-2.5 py-1 rule-all rounded-full">99.5% SLA</span>
+                  <span class="px-2.5 py-1 rule-all rounded-full">Active Directory</span>
+                  <span class="px-2.5 py-1 rule-all rounded-full">VLAN</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 04 -->
+        <article class="accordion-item rule-b reveal">
+          <button type="button" class="row-hover w-full text-left py-7 sm:py-9 px-2 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer">
+            <div class="flex items-start gap-5 sm:gap-8">
+              <span class="font-mono text-xs pt-2" style="color: var(--muted);">04</span>
+              <div>
+                <h3 class="font-serif text-2xl sm:text-3xl tracking-tight">Senior Infrastructure Engineer</h3>
+                <p class="text-sm mt-1" style="color: var(--muted);">United Aviation — Tripoli</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between md:justify-end gap-6 pl-9 md:pl-0">
+              <span class="font-mono text-[11px] uppercase tracking-[0.12em]" style="color: var(--muted);">May 2006 – Jun 2009</span>
+              <span class="accordion-plus w-7 h-7 rounded-full rule-all flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                </svg>
+              </span>
+            </div>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-inner">
+              <div class="pb-9 pt-1 pl-9 sm:pl-16 pr-4 sm:pr-12 grid grid-cols-1 md:grid-cols-12 gap-6">
+                <ul class="md:col-span-9 space-y-3 text-sm sm:text-base font-light leading-relaxed" style="color: var(--muted);">
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Maintained Cisco-based network infrastructure (routers and switches) serving 5,000+ users.</span></li>
+                  <li class="flex gap-3"><span class="text-accent font-mono text-xs mt-1.5">—</span><span>Administered Microsoft Exchange Server environments, including automated backups.</span></li>
+                </ul>
+                <div class="md:col-span-3 flex flex-wrap md:flex-col items-start md:items-end gap-2 font-mono text-[10px] uppercase tracking-[0.12em]" style="color: var(--muted);">
+                  <span class="px-2.5 py-1 rule-all rounded-full">Cisco IOS</span>
+                  <span class="px-2.5 py-1 rule-all rounded-full">Exchange Server</span>
+                  <span class="px-2.5 py-1 rule-all rounded-full">5,000+ Users</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 5. CORE STACK & CAPABILITIES (SWISS GRID) -->
+    <section id="stack" class="py-20 sm:py-28 rule-b">
+      <div class="mb-12 reveal">
+        <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">02 — Stack</p>
+        <h2 class="font-serif text-4xl sm:text-5xl mt-3 tracking-tight">Core Stack &amp; Capabilities</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 rule-t rule-l reveal">
+        <div class="p-6 sm:p-7 rule-r rule-b flex flex-col justify-between min-h-[210px] row-hover">
+          <span class="font-mono text-[11px] text-accent">01</span>
+          <div class="mt-8">
+            <h3 class="font-serif text-2xl mb-3 leading-snug">Support &amp;<br />IT Operations</h3>
+            <p class="text-xs leading-relaxed font-light" style="color: var(--muted);">
+              Tier 1–3 technical support, SLA, ITSM, RDP, TeamViewer, Onboarding / Offboarding.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-7 rule-r rule-b flex flex-col justify-between min-h-[210px] row-hover">
+          <span class="font-mono text-[11px] text-accent">02</span>
+          <div class="mt-8">
+            <h3 class="font-serif text-2xl mb-3 leading-snug">Operating<br />Systems</h3>
+            <p class="text-xs leading-relaxed font-light" style="color: var(--muted);">
+              Windows Server 2008–2022, Windows 10/11, Linux (Debian / Ubuntu).
+            </p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-7 rule-r rule-b flex flex-col justify-between min-h-[210px] row-hover">
+          <span class="font-mono text-[11px] text-accent">03</span>
+          <div class="mt-8">
+            <h3 class="font-serif text-2xl mb-3 leading-snug">Directory<br />&amp; Cloud</h3>
+            <p class="text-xs leading-relaxed font-light" style="color: var(--muted);">
+              Active Directory, GPO, DNS, DHCP, Microsoft 365 (Exchange, Teams, SharePoint), Intune MDM, MFA.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-7 rule-r rule-b flex flex-col justify-between min-h-[210px] row-hover">
+          <span class="font-mono text-[11px] text-accent">04</span>
+          <div class="mt-8">
+            <h3 class="font-serif text-2xl mb-3 leading-snug">Network<br />&amp; Security</h3>
+            <p class="text-xs leading-relaxed font-light" style="color: var(--muted);">
+              Cisco IOS, Routing &amp; Switching, VLAN, VPN, Cisco ASA, IDS/IPS, IT security auditing.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-7 rule-r rule-b flex flex-col justify-between min-h-[210px] sm:col-span-2 lg:col-span-1 row-hover">
+          <span class="font-mono text-[11px] text-accent">05</span>
+          <div class="mt-8">
+            <h3 class="font-serif text-2xl mb-3 leading-snug">Automation<br />&amp; Tools</h3>
+            <p class="text-xs leading-relaxed font-light" style="color: var(--muted);">
+              PowerShell, Bash, SolarWinds, SNMP, Rubrik, IT Glue.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CERTIFICATIONS, EDUCATION & 7. COMPACT LANGUAGES -->
+    <section id="credentials" class="py-20 sm:py-28 rule-b">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16">
+
+        <!-- Certifications -->
+        <div class="lg:col-span-7 reveal">
+          <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">03 — Credentials</p>
+          <h2 class="font-serif text-4xl sm:text-5xl mt-3 mb-10 tracking-tight">Certifications</h2>
+
+          <div class="rule-t">
+            <div class="py-5 rule-b flex items-baseline justify-between gap-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-medium">CompTIA Security+ CE</h3>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">CompTIA</p>
+              </div>
+              <span class="font-mono text-xs shrink-0" style="color: var(--muted);">2026</span>
+            </div>
+
+            <div class="py-5 rule-b flex items-baseline justify-between gap-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-medium">IBM AI &amp; RAG Specialization</h3>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">IBM Coursera</p>
+              </div>
+              <span class="font-mono text-xs shrink-0" style="color: var(--muted);">2026</span>
+            </div>
+
+            <div class="py-5 rule-b flex items-baseline justify-between gap-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-medium">Security &amp; Identity Management</h3>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">Packt</p>
+              </div>
+              <span class="font-mono text-xs shrink-0" style="color: var(--muted);">2026</span>
+            </div>
+
+            <div class="py-5 rule-b flex items-baseline justify-between gap-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-medium">Microsoft Certified: Azure Fundamentals</h3>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">Microsoft</p>
+              </div>
+              <span class="font-mono text-xs shrink-0" style="color: var(--muted);">2024</span>
+            </div>
+
+            <div class="py-5 rule-b flex items-baseline justify-between gap-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-medium">Microsoft Professional Program: System Administrator</h3>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">Microsoft</p>
+              </div>
+              <span class="font-mono text-xs shrink-0" style="color: var(--muted);">2023</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education & Compact Languages -->
+        <div class="lg:col-span-5 lg:pt-20 space-y-12 reveal">
+          <div>
+            <h3 class="font-mono text-[11px] uppercase tracking-[0.16em] mb-4" style="color: var(--muted);">Education</h3>
+            <div class="rule-t pt-5">
+              <div class="flex items-baseline justify-between gap-4">
+                <h4 class="font-serif text-2xl sm:text-3xl leading-snug">B.Sc. in Information Technology</h4>
+                <span class="font-mono text-xs shrink-0" style="color: var(--muted);">2002–2007</span>
+              </div>
+              <p class="text-sm mt-1.5" style="color: var(--muted);">University of Tripoli</p>
+            </div>
+          </div>
+
+          <div class="rule-t pt-6">
+            <h3 class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" style="color: var(--muted);">Languages</h3>
+            <p class="text-sm sm:text-base font-light leading-relaxed" style="color: var(--fg);">
+              Arabic <span style="color: var(--muted);">Native</span>
+              <span class="mx-2 opacity-35">·</span>
+              English <span style="color: var(--muted);">Fluent</span>
+              <span class="mx-2 opacity-35">·</span>
+              Swedish <span style="color: var(--muted);">Good command</span>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 8. MINIMALIST CONTACT FOOTER -->
+    <footer id="contact" class="pt-20 pb-12 sm:pt-28 sm:pb-16 reveal">
+      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">04 — Contact</p>
+
+      <div class="mt-5 mb-14">
+        <button
+          type="button"
+          data-copy="mokhalifa83@outlook.com"
+          class="copy-trigger group text-left font-serif text-[clamp(2rem,5.4vw,4.8rem)] leading-[1.05] tracking-[-0.02em] hover:text-accent transition-colors break-all sm:break-normal"
+        >
+          <span>mokhalifa83@outlook.com</span>
+          <span class="inline-block align-middle ml-3 text-base font-mono uppercase tracking-[0.12em] opacity-40 group-hover:opacity-100 transition-opacity">
+            Copy ↗
+          </span>
+        </button>
+      </div>
+
+      <div class="py-6 rule-t rule-b flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm sm:text-base">
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-2">
+          <a href="tel:+46735570241" class="hover:text-accent transition-colors">+46 735 570 241</a>
+          <a href="https://www.mokhalifa.online" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">www.mokhalifa.online</a>
+        </div>
+        <span class="font-mono text-[11px] uppercase tracking-[0.12em]" style="color: var(--muted);">Gävle, Sweden</span>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.12em]" style="color: var(--muted);">
+        <span>© 2026 Mohamed Khalifa</span>
+        <a href="#top" class="hover:text-accent transition-colors">Back to top ↑</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 z-50 px-5 py-2.5 rounded-full font-mono text-xs tracking-wide shadow-lg whitespace-nowrap"
+    style="background-color: var(--fg); color: var(--bg);"
+  >
+    Copied to clipboard
+  </div>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeLabel = document.getElementById('themeLabel');
+
+      // Load saved theme preference
+      try {
+        if (localStorage.getItem('mk-theme') === 'dark') {
+          html.classList.add('dark');
+          themeLabel.textContent = 'Light';
+        }
+      } catch (e) {}
+
+      // Theme toggle handler
+      themeToggle.addEventListener('click', () => {
+        html.classList.toggle('dark');
+        const isDark = html.classList.contains('dark');
+        themeLabel.textContent = isDark ? 'Light' : 'Dark';
+        try {
+          localStorage.setItem('mk-theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+      });
+
+      // Mobile menu toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-link').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // Interactive accordion rows
+      const items = document.querySelectorAll('.accordion-item');
+      items.forEach((item) => {
+        item.querySelector('button').addEventListener('click', () => {
+          const isOpen = item.classList.contains('open');
+          items.forEach((other) => other.classList.remove('open'));
+          if (!isOpen) item.classList.add('open');
+        });
+      });
+
+      // One-click copy to clipboard (iframe-safe via execCommand)
+      const toast = document.getElementById('toast');
+      let toastTimer;
+      const showToast = (msg) => {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      };
+
+      document.querySelectorAll('.copy-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = btn.getAttribute('data-copy');
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          try {
+            document.execCommand('copy');
+            showToast('Copied: ' + text);
+          } catch (err) {
+            showToast(text);
+          }
+          document.body.removeChild(temp);
+        });
+      });
+
+      // Smooth scroll reveal
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+        );
+        reveals.forEach((el) => observer.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('visible'));
+      }
+
+      // Subtle desktop cursor dot
+      const cursorDot = document.getElementById('cursorDot');
+      if (cursorDot && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        window.addEventListener('mousemove', (e) => {
+          cursorDot.style.left = e.clientX + 'px';
+          cursorDot.style.top = e.clientY + 'px';
+        });
+        document.querySelectorAll('a, button').forEach((el) => {
+          el.addEventListener('mouseenter', () => cursorDot.classList.add('active'));
+          el.addEventListener('mouseleave', () => cursorDot.classList.remove('active'));
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
